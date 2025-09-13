@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Campus Information System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .chat-message {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 1.25rem;
+            margin-bottom: 1rem;
+            word-wrap: break-word;
+        }
+
+        .chat-message.user {
+            background-color: #3b82f6;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .chat-message.bot {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dots div {
+            width: 8px;
+            height: 8px;
+            background-color: #9ca3af;
+            border-radius: 50%;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        .loading-dots div:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .loading-dots div:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="main-container" class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 w-full max-w-5xl flex flex-col md:flex-row h-[90vh]">
+        
+        <!-- Sidebar Navigation -->
+        <nav class="bg-blue-600 rounded-xl p-4 md:w-1/4 flex flex-col items-center text-white mb-4 md:mb-0 md:mr-6 shadow-lg">
+            <h1 class="text-2xl font-bold mb-6 text-center">Campus Info</h1>
+            <button id="dashboard-btn" class="w-full text-center py-2 px-4 rounded-xl mb-3 font-medium transition-all duration-200 hover:bg-blue-700 active:scale-95 bg-blue-700">Dashboard</button>
+            <button id="academic-btn" class="w-full text-center py-2 px-4 rounded-xl mb-3 font-medium transition-all duration-200 hover:bg-blue-700 active:scale-95">Academic</button>
+            <button id="facilities-btn" class="w-full text-center py-2 px-4 rounded-xl mb-3 font-medium transition-all duration-200 hover:bg-blue-700 active:scale-95">Facilities</button>
+            <button id="events-btn" class="w-full text-center py-2 px-4 rounded-xl mb-3 font-medium transition-all duration-200 hover:bg-blue-700 active:scale-95">Events</button>
+            <button id="chatbot-btn" class="w-full text-center py-2 px-4 rounded-xl mb-3 font-medium transition-all duration-200 hover:bg-blue-700 active:scale-95">Chatbot</button>
+            <div id="user-info" class="mt-auto pt-4 text-xs text-blue-200 text-center break-all"></div>
+        </nav>
+        
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-hidden">
+            
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="h-full p-4 flex flex-col justify-center items-center text-center transition-opacity duration-300">
+                <div class="bg-blue-500 text-white p-8 rounded-full shadow-xl w-32 h-32 flex items-center justify-center mb-6">
+                     <span class="text-5xl">🤖</span>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Hello, Student!</h2>
+                <p class="text-gray-600 mb-8">How can I help you today? Navigate the menu to find information or use the chatbot for assistance.</p>
+                <button id="start-chat-btn" class="bg-blue-600 text-white py-3 px-6 rounded-full font-bold shadow-lg transition-transform duration-200 hover:bg-blue-700 active:scale-95">Start Chatting</button>
+            </div>
+            
+            <!-- Information Modules View -->
+            <div id="info-modules-view" class="h-full hidden flex-col transition-opacity duration-300">
+                <div class="p-4 bg-gray-50 rounded-xl mb-4 shadow-inner">
+                    <h2 id="module-title" class="text-2xl font-bold text-gray-800 mb-2"></h2>
+                    <p id="module-description" class="text-sm text-gray-500"></p>
+                </div>
+                <div id="info-list" class="flex-1 overflow-y-auto pr-2">
+                    <!-- Dynamic content will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- Chatbot View -->
+            <div id="chatbot-view" class="h-full flex flex-col hidden transition-opacity duration-300">
+                <div class="flex-1 p-4 overflow-y-auto flex flex-col space-y-4 rounded-xl bg-gray-50 shadow-inner" id="chat-messages">
+                    <!-- Chat messages will be added here dynamically -->
+                </div>
+                <div class="mt-4 flex">
+                    <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 py-3 px-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button id="send-btn" class="ml-4 bg-blue-600 text-white py-3 px-6 rounded-xl font-bold shadow-md transition-transform duration-200 hover:bg-blue-700 active:scale-95">Send</button>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables for Firebase and authentication
+        let app;
+        let auth;
+        let db;
+        let userId = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const chatHistoryCollectionPath = artifacts/${appId}/users/;
+        const publicDataCollectionPath = artifacts/${appId}/public/data/;
+        
+        // UI elements
+        const views = {
+            dashboard: document.getElementById('dashboard-view'),
+            infoModules: document.getElementById('info-modules-view'),
+            chatbot: document.getElementById('chatbot-view')
+        };
+        const navButtons = {
+            dashboard: document.getElementById('dashboard-btn'),
+            academic: document.getElementById('academic-btn'),
+            facilities: document.getElementById('facilities-btn'),
+            events: document.getElementById('events-btn'),
+            chatbot: document.getElementById('chatbot-btn')
+        };
+        const moduleTitle = document.getElementById('module-title');
+        const moduleDescription = document.getElementById('module-description');
+        const infoList = document.getElementById('info-list');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const userInfo = document.getElementById('user-info');
+        const startChatBtn = document.getElementById('start-chat-btn');
+
+        // Function to switch views
+        function showView(viewName) {
+            Object.values(views).forEach(view => view.classList.add('hidden'));
+            views[viewName].classList.remove('hidden');
+            Object.values(navButtons).forEach(btn => btn.classList.remove('bg-blue-700'));
+            navButtons[viewName].classList.add('bg-blue-700');
+        }
+
+        // Initialize Firebase and authenticate
+        async function initFirebase() {
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    setLogLevel('debug'); // Enable debug logging for Firestore
+
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            userId = user.uid;
+                            userInfo.textContent = User ID: ${userId};
+                            console.log("Firebase initialized and user authenticated.");
+                            
+                            // Load data from public collections
+                            loadPublicData('academic');
+                            loadPublicData('facilities');
+                            loadPublicData('events');
+                            
+                            // Load chat history
+                            loadChatHistory();
+                        } else {
+                            userId = crypto.randomUUID(); // Fallback for anonymous user
+                            userInfo.textContent = User ID: ${userId} (Anonymous);
+                            console.log("No user authenticated. Signing in anonymously.");
+                            await signInAnonymously(auth);
+                        }
+                    });
+
+                    if (initialAuthToken) {
+                        console.log("Signing in with custom token.");
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        console.log("No custom token. Signing in anonymously.");
+                        await signInAnonymously(auth);
+                    }
+                } else {
+                    console.error("Firebase config is missing. App will not function correctly.");
+                    userInfo.textContent = "Firebase config missing.";
+                }
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                userInfo.textContent = "Auth failed.";
+            }
+        }
+
+        // Store chat message in Firestore
+        async function saveMessage(sender, text) {
+            if (!userId) {
+                console.error("User ID not available to save message.");
+                return;
+            }
+            try {
+                await addDoc(collection(db, ${chatHistoryCollectionPath}${userId}/chat_history), {
+                    sender: sender,
+                    text: text,
+                    timestamp: Date.now()
+                });
+            } catch (error) {
+                console.error("Error saving message:", error);
+            }
+        }
+
+        // Load chat history from Firestore
+        function loadChatHistory() {
+            if (!userId) {
+                console.error("User ID not available to load chat history.");
+                return;
+            }
+            onSnapshot(collection(db, ${chatHistoryCollectionPath}${userId}/chat_history), (snapshot) => {
+                chatMessages.innerHTML = '';
+                const messages = [];
+                snapshot.forEach(doc => messages.push(doc.data()));
+                messages.sort((a, b) => a.timestamp - b.timestamp);
+                messages.forEach(msg => displayMessage(msg.sender, msg.text));
+                chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to bottom
+            }, (error) => {
+                console.error("Error loading chat history:", error);
+            });
+        }
+
+        // Display a message in the chat UI
+        function displayMessage(sender, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message');
+            if (sender === 'user') {
+                messageDiv.classList.add('user', 'self-end');
+            } else {
+                messageDiv.classList.add('bot', 'self-start');
+            }
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+        }
+
+        // Simulate fetching and displaying public data from Firestore
+        function loadPublicData(collectionName) {
+            moduleTitle.textContent = collectionName.charAt(0).toUpperCase() + collectionName.slice(1);
+            onSnapshot(collection(db, ${publicDataCollectionPath}${collectionName}), (snapshot) => {
+                infoList.innerHTML = '';
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const itemDiv = document.createElement('div');
+                    itemDiv.classList.add('bg-white', 'rounded-xl', 'p-4', 'shadow', 'mb-3');
+                    let content = '';
+
+                    switch(collectionName) {
+                        case 'academic':
+                            content = `<h3 class="font-bold text-lg text-gray-800">${data.title}</h3>
+                                       <p class="text-sm text-gray-600">${data.description}</p>`;
+                            break;
+                        case 'facilities':
+                            content = `<h3 class="font-bold text-lg text-gray-800">${data.name}</h3>
+                                       <p class="text-sm text-gray-600">${data.hours}</p>`;
+                            break;
+                        case 'events':
+                            content = `<h3 class="font-bold text-lg text-gray-800">${data.name}</h3>
+                                       <p class="text-sm text-gray-600"><strong>Date:</strong> ${data.date}</p>
+                                       <p class="text-sm text-gray-600"><strong>Location:</strong> ${data.location}</p>`;
+                            break;
+                    }
+                    itemDiv.innerHTML = content;
+                    infoList.appendChild(itemDiv);
+                });
+            }, (error) => {
+                console.error(Error loading ${collectionName} data:, error);
+            });
+        }
+        
+        // Populate public data if collections are empty (for demonstration)
+        async function seedPublicData() {
+            const academicCollection = collection(db, ${publicDataCollectionPath}academic);
+            const facilitiesCollection = collection(db, ${publicDataCollectionPath}facilities);
+            const eventsCollection = collection(db, ${publicDataCollectionPath}events);
+
+            const academicDocs = await getDocs(academicCollection);
+            if (academicDocs.empty) {
+                await addDoc(academicCollection, { title: "Fall Semester Registration", description: "Registration for the Fall Semester is open until August 30th. Please visit the student portal to register for your classes." });
+                await addDoc(academicCollection, { title: "Final Exam Schedule", description: "Final exams will take place from December 15th to December 22nd. The detailed schedule is available on the Academic Portal." });
+            }
+
+            const facilitiesDocs = await getDocs(facilitiesCollection);
+            if (facilitiesDocs.empty) {
+                await addDoc(facilitiesCollection, { name: "Campus Library", hours: "Monday-Friday: 9:00 AM - 9:00 PM | Saturday: 10:00 AM - 6:00 PM | Sunday: Closed" });
+                await addDoc(facilitiesCollection, { name: "Student Union", hours: "Monday-Sunday: 8:00 AM - 10:00 PM" });
+            }
+
+            const eventsDocs = await getDocs(eventsCollection);
+            if (eventsDocs.empty) {
+                await addDoc(eventsCollection, { name: "Career Fair", date: "October 5th, 2025", location: "Grand Ballroom" });
+                await addDoc(eventsCollection, { name: "Student Festival", date: "September 25th, 2025", location: "Campus Green" });
+            }
+        }
+        
+        // Chatbot functionality
+        async function sendMessage() {
+            const userInput = chatInput.value.trim();
+            if (userInput === "") return;
+
+            // Display user message
+            displayMessage('user', userInput);
+            await saveMessage('user', userInput);
+
+            // Clear input field
+            chatInput.value = '';
+            
+            // Show loading indicator
+            const loadingDiv = document.createElement('div');
+            loadingDiv.classList.add('chat-message', 'bot', 'self-start');
+            loadingDiv.innerHTML = <div class="loading-dots"><div></div><div></div><div></div></div>;
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Generate AI response
+            try {
+                // The prompt will include hardcoded data to simulate a comprehensive database
+                // This is necessary because the LLM API call cannot directly access Firestore.
+                const systemPrompt = `You are an AI-powered campus information assistant. Your goal is to provide concise and helpful responses to student queries based on the provided data.
+                
+                Campus Data:
+                - Academic:
+                  - Fall Semester Registration: Registration is open until August 30th.
+                  - Final Exam Schedule: Exams from Dec 15th-22nd.
+                - Facilities:
+                  - Campus Library: Mon-Fri: 9am-9pm, Sat: 10am-6pm, Sun: Closed.
+                  - Student Union: Open 8am-10pm daily.
+                - Events:
+                  - Career Fair: Oct 5th in the Grand Ballroom.
+                  - Student Festival: Sept 25th on the Campus Green.
+                - Common Procedures:
+                  - Dining services: Information and meal plans can be found on the Dining Services website.
+                  - Library resources: Access online journals, databases, and book check-out via the library website.
+                  - Administrative procedures: For transcripts or forms, visit the Registrar's Office website.
+                
+                Respond in a friendly and helpful tone. If you don't know the answer, politely state that you can't help with that specific query. Do not mention that you are a language model or that your knowledge is limited to the data provided.`;
+
+                const userQuery = userInput;
+
+                const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=';
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                };
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const aiResponse = result.candidates?.[0]?.content?.parts?.[0]?.text || "I am sorry, I couldn't process your request. Please try again.";
+                
+                // Remove loading indicator
+                chatMessages.removeChild(loadingDiv);
+                
+                // Display AI message
+                displayMessage('bot', aiResponse);
+                await saveMessage('bot', aiResponse);
+
+            } catch (error) {
+                console.error("Error fetching AI response:", error);
+                // Remove loading indicator
+                chatMessages.removeChild(loadingDiv);
+                displayMessage('bot', "There was an error connecting to the chatbot. Please try again later.");
+                await saveMessage('bot', "There was an error connecting to the chatbot. Please try again later.");
+            }
+        }
+
+        // Event listeners
+        window.onload = () => {
+            initFirebase();
+            seedPublicData();
+
+            navButtons.dashboard.addEventListener('click', () => showView('dashboard'));
+            navButtons.academic.addEventListener('click', () => { showView('infoModules'); loadPublicData('academic'); moduleDescription.textContent = "Information about academic schedules, deadlines, and important dates."; });
+            navButtons.facilities.addEventListener('click', () => { showView('infoModules'); loadPublicData('facilities'); moduleDescription.textContent = "Opening and closing hours for various campus facilities."; });
+            navButtons.events.addEventListener('click', () => { showView('infoModules'); loadPublicData('events'); moduleDescription.textContent = "Upcoming events on campus, including dates and locations."; });
+            navButtons.chatbot.addEventListener('click', () => { showView('chatbot'); chatInput.focus(); });
+            startChatBtn.addEventListener('click', () => showView('chatbot'));
+            
+            sendBtn.addEventListener('click', sendMessage);
+            chatInput.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            showView('dashboard'); // Start on the dashboard
+        };
+
+    </script>
+</body>
+</html>
+    
+</body>
+</html>
